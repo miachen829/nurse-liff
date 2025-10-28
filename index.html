@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>護理師專屬入口</title>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<style>
+  body { font-family: Arial, sans-serif; text-align: center; margin-top: 30px; padding: 20px; }
+  h1 { margin-bottom: 20px; }
+  button { 
+    display: block; width: 80%; max-width: 300px; margin: 15px auto; 
+    padding: 16px 28px; font-size: 18px; cursor: pointer; border-radius: 8px; 
+    border: none; background-color: #00c300; color: white; 
+  }
+  p.tip { font-size: 14px; color: #555; margin-top: 5px; }
+  form { max-width: 500px; margin: 20px auto; text-align: left; }
+  label { display: block; margin-top: 10px; }
+  input, textarea { width: 100%; padding: 8px; margin-top: 5px; box-sizing: border-box; }
+</style>
+</head>
+<body>
+
+<h1>護理師專屬入口</h1>
+
+<!-- 護助E 按鈕 -->
+<button id="btnGoOfficial">登入 LINE 並前往護助E</button>
+<p class="tip">登入後若積分查詢無法使用，請在右上選單 → 「在瀏覽器打開」</p>
+
+<!-- 隨機溫暖歡迎語 -->
+<p id="welcomeMessage"></p>
+
+<!-- 心情抒發表單 -->
+<h2>護理師心情抒發</h2>
+<p class="tip">填寫後點送出即可，提交成功會提示訊息</p>
+
+<form name="feedbackForm" netlify>
+  <input type="hidden" name="form-name" value="feedbackForm">
+  
+  <label>姓名（可選）</label>
+  <input type="text" name="name">
+
+  <label>心情抒發</label>
+  <textarea name="message" required></textarea>
+
+  <button type="submit">送出</button>
+</form>
+
+<script>
+const liffId = "1657420764-rO8q9b7L";
+const officialPage = "https://nurse.mohw.gov.tw/sp-happy-mem-2.html";
+
+// 30 條溫暖歡迎語
+const welcomeMessages = [
+  "今天的你真是辛苦了～",
+  "記得給自己一個微笑😊",
+  "每一份努力都值得被看見！",
+  "今天也要好好照顧自己喔～",
+  "你的付出很重要，別忘了休息一下",
+  "小小的進步也是成功喔！",
+  "今天也要保持好心情～",
+  "你做得很好，繼續加油！",
+  "別忘了給自己一點鼓勵",
+  "努力的你最棒！",
+  "今天的你，值得被讚美～",
+  "給自己一個擁抱吧🤗",
+  "你今天的努力會被看見",
+  "笑一個吧，今天的你很棒",
+  "每一步都是值得的",
+  "你的付出會換來成果",
+  "辛苦了！給自己一點肯定",
+  "今天也要相信自己",
+  "小小的休息也很重要",
+  "你是最棒的護理師！",
+  "今天的你值得被寵愛",
+  "加油！你正在做好每一件事",
+  "今天也要保持耐心和微笑",
+  "給自己一點掌聲👏",
+  "辛苦的你也要記得快樂",
+  "每一天都很值得珍惜",
+  "你正在影響很多人喔",
+  "今天的你特別努力",
+  "為自己喝采！",
+  "笑容是最美的武器"
+];
+
+// 函數：隨機顯示歡迎語
+function showRandomWelcome() {
+  document.getElementById('welcomeMessage').innerText = 
+      welcomeMessages[Math.floor(Math.random() * welcomeMessages.length)];
+}
+
+// 初始頁面載入時顯示
+showRandomWelcome();
+
+async function main() {
+  await liff.init({ liffId });
+
+  // 護助E登入按鈕
+  document.getElementById("btnGoOfficial").addEventListener("click", () => {
+    if (!liff.isLoggedIn()) {
+      liff.login({ redirectUri: window.location.href });
+    } else {
+      alert("登入成功！若積分查詢無法使用，請在右上選單 → 「在瀏覽器打開」");
+      liff.openWindow({ url: officialPage, external: false });
+    }
+  });
+
+  // 表單送出提示 + 隨機歡迎語更新
+  const form = document.querySelector('form[name="feedbackForm"]');
+  form.addEventListener("submit", function() {
+    // 送出到 Netlify
+    setTimeout(() => {
+      alert("提交成功，感謝你的分享！");
+      this.reset();
+      showRandomWelcome(); // 更新隨機語
+    }, 50);
+  });
+}
+
+main();
+</script>
+
+</body>
+</html>
